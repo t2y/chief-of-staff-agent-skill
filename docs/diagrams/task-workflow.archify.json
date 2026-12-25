@@ -10,7 +10,7 @@
       "url": "git@github.com:t2y/chief-of-staff-agent-skill.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "bbc24cf708dc43eaf1c13c1cb98ce700e8b23d5c"
+      "revision": "bbaaffabfc77410bb8e3798fd833b673145d4fd0"
     }
   },
   "lanes": [
@@ -119,8 +119,8 @@
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 370,
-          "end_line": 466,
+          "line": 374,
+          "end_line": 472,
           "label": "cmd_spawn"
         }
       ]
@@ -157,8 +157,8 @@
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 672,
-          "end_line": 694,
+          "line": 687,
+          "end_line": 709,
           "label": "cmd_report"
         }
       ]
@@ -205,8 +205,8 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 696,
-          "end_line": 716,
+          "line": 711,
+          "end_line": 732,
           "label": "cmd_approve"
         },
         {
@@ -233,8 +233,8 @@
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 603,
-          "end_line": 617,
+          "line": 610,
+          "end_line": 630,
           "label": "report_review"
         }
       ]
@@ -251,13 +251,13 @@
         {
           "path": "skills/csa/references/evaluator.md",
           "line": 1,
-          "end_line": 123,
+          "end_line": 126,
           "label": "evaluator の手順"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 539,
-          "end_line": 566,
+          "line": 549,
+          "end_line": 573,
           "label": "eval_start"
         },
         {
@@ -279,13 +279,13 @@
         {
           "path": "skills/csa/SKILL.md",
           "line": 117,
-          "end_line": 131,
+          "end_line": 134,
           "label": "評価のエスカレーション"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 619,
-          "end_line": 670,
+          "line": 632,
+          "end_line": 685,
           "label": "report_evaluated"
         }
       ]
@@ -306,8 +306,8 @@
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 728,
-          "end_line": 753,
+          "line": 744,
+          "end_line": 770,
           "label": "cmd_human"
         }
       ]
@@ -344,8 +344,8 @@
         },
         {
           "path": "skills/csa-worker/SKILL.md",
-          "line": 116,
-          "end_line": 128,
+          "line": 118,
+          "end_line": 130,
           "label": "許可された push"
         }
       ]
@@ -440,7 +440,7 @@
       "id": "fail",
       "from": "evaluate",
       "to": "implement",
-      "label": "不合格（同じ話題で 3 回まで）",
+      "label": "不合格（上限の回数まで）",
       "variant": "dashed",
       "role": "return"
     },

@@ -10,7 +10,7 @@
       "url": "git@github.com:t2y/chief-of-staff-agent-skill.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "bbc24cf708dc43eaf1c13c1cb98ce700e8b23d5c"
+      "revision": "bbaaffabfc77410bb8e3798fd833b673145d4fd0"
     }
   },
   "components": [
@@ -66,7 +66,7 @@
         {
           "path": "skills/csa/SKILL.md",
           "line": 117,
-          "end_line": 131,
+          "end_line": 134,
           "label": "評価のエスカレーション"
         }
       ]
@@ -87,20 +87,20 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 237,
-          "end_line": 246,
+          "line": 241,
+          "end_line": 250,
           "label": "tab create"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 430,
-          "end_line": 430,
+          "line": 436,
+          "end_line": 436,
           "label": "agent start"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 109,
-          "end_line": 113,
+          "line": 113,
+          "end_line": 117,
           "label": "[report] の通知"
         }
       ]
@@ -135,7 +135,7 @@
         {
           "path": "skills/csa-worker/SKILL.md",
           "line": 70,
-          "end_line": 98,
+          "end_line": 100,
           "label": "実装、報告、評価の受け方"
         }
       ]
@@ -157,8 +157,8 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 248,
-          "end_line": 261,
+          "line": 252,
+          "end_line": 265,
           "label": "ensure_worktree"
         }
       ]
@@ -180,20 +180,20 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 370,
-          "end_line": 466,
+          "line": 374,
+          "end_line": 472,
           "label": "cmd_spawn"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 672,
-          "end_line": 694,
+          "line": 687,
+          "end_line": 709,
           "label": "cmd_report"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 728,
-          "end_line": 792,
+          "line": 744,
+          "end_line": 816,
           "label": "cmd_human、cmd_eval"
         }
       ]
@@ -214,14 +214,14 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 404,
-          "end_line": 427,
+          "line": 409,
+          "end_line": 433,
           "label": "spawn が作る"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 672,
-          "end_line": 694,
+          "line": 687,
+          "end_line": 709,
           "label": "report が更新"
         }
       ]
@@ -248,8 +248,8 @@
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 680,
-          "end_line": 680,
+          "line": 695,
+          "end_line": 695,
           "label": "plan の存在を確認"
         }
       ]
@@ -272,19 +272,19 @@
         {
           "path": "skills/csa/references/evaluator.md",
           "line": 1,
-          "end_line": 123,
+          "end_line": 126,
           "label": "evaluator の手順"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 507,
-          "end_line": 566,
+          "line": 517,
+          "end_line": 573,
           "label": "eval_prompt、eval_start"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 619,
-          "end_line": 670,
+          "line": 632,
+          "end_line": 685,
           "label": "report_evaluated"
         }
       ]
@@ -306,8 +306,8 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 199,
-          "end_line": 206,
+          "line": 203,
+          "end_line": 210,
           "label": "sync_home"
         },
         {
@@ -485,7 +485,7 @@
       "title": "evaluator",
       "items": [
         "Worker とは別の agent で、Worker の会話を引き継がず、brief、plan、基準、人間の発言、差分だけを読む",
-        "不合格は Worker に差し戻し、要相談と同じ話題で 3 回の不合格は人間に上げる",
+        "不合格は Worker に差し戻し、要相談と、同じ話題で上限の回数目の不合格は人間に上げる",
         "人間が不要と明示した課題とコミットのない課題は評価しない",
         "context/ は evaluator だけが読み、Worker には渡さない"
       ]
