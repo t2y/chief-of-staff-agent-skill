@@ -602,6 +602,19 @@ restricted_path() {
   [ "$(LC_ALL=C tr -d '\n\040-\176\200-\377' <<<"$out" | wc -c | tr -d ' ')" -eq 0 ]
 }
 
+@test "quote: 文字の向きを変える制御文字とタグ文字を取り除き、絵文字と異体字は残す" {
+  local out bidi tags kept
+  # U+061C、U+200E、U+200F、U+202A から U+202E、U+2066 から U+2069
+  bidi=$'\xd8\x9c\xe2\x80\x8e\xe2\x80\x8f\xe2\x80\xaa\xe2\x80\xab\xe2\x80\xac\xe2\x80\xad\xe2\x80\xae\xe2\x81\xa6\xe2\x81\xa7\xe2\x81\xa8\xe2\x81\xa9'
+  # U+E0000、U+E0041、U+E007F
+  tags=$'\xf3\xa0\x80\x80\xf3\xa0\x81\x81\xf3\xa0\x81\xbf'
+  # ゼロ幅接合子を使う絵文字、U+E0100 の付いた漢字、U+2026、U+2060、アラビア文字
+  kept=$'\xf0\x9f\x91\xa9\xe2\x80\x8d\xf0\x9f\x92\xbb \xe8\x91\x9b\xf3\xa0\x84\x80 \xe2\x80\xa6 \xe2\x81\xa0 \xd8\xa7'
+  out=$(csa_run quote "w${bidi}e${tags}b" <<<"あ${bidi}い${tags}う${kept}")
+  [ "$(sed -n 2p <<<"$out")" = "| あいう${kept}" ]
+  [[ "$(sed -n 1p <<<"$out")" == *"出どころ: web（"* ]]
+}
+
 @test "quote: 出どころか本文が空なら失敗する" {
   run csa_run quote "" <<<"本文"
   [ "$status" -eq 1 ]
