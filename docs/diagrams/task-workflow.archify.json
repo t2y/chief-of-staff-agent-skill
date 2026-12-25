@@ -10,7 +10,7 @@
       "url": "git@github.com:t2y/chief-of-staff-agent-skill.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "bbaaffabfc77410bb8e3798fd833b673145d4fd0"
+      "revision": "eb339c5bcb01e782d870e5b114672953176727e1"
     }
   },
   "lanes": [
@@ -90,14 +90,14 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 42,
-          "end_line": 48,
+          "line": 43,
+          "end_line": 49,
           "label": "課題の受け方"
         },
         {
           "path": "skills/csa/SKILL.md",
-          "line": 62,
-          "end_line": 73,
+          "line": 63,
+          "end_line": 74,
           "label": "evaluator を挟むかどうか"
         }
       ]
@@ -113,8 +113,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 50,
-          "end_line": 60,
+          "line": 51,
+          "end_line": 61,
           "label": "brief の書き方"
         },
         {
@@ -173,8 +173,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 103,
-          "end_line": 112,
+          "line": 104,
+          "end_line": 113,
           "label": "plan の承認"
         }
       ]
@@ -189,8 +189,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 113,
-          "end_line": 115,
+          "line": 114,
+          "end_line": 116,
           "label": "承認とみなす条件"
         }
       ]
@@ -278,8 +278,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 117,
-          "end_line": 134,
+          "line": 118,
+          "end_line": 135,
           "label": "評価のエスカレーション"
         },
         {
@@ -300,8 +300,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 75,
-          "end_line": 82,
+          "line": 76,
+          "end_line": 83,
           "label": "人間の発言の記録"
         },
         {
@@ -322,8 +322,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 84,
-          "end_line": 101,
+          "line": 85,
+          "end_line": 102,
           "label": "Worker と evaluator からの報告"
         }
       ]

@@ -10,7 +10,7 @@
       "url": "git@github.com:t2y/chief-of-staff-agent-skill.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "bbaaffabfc77410bb8e3798fd833b673145d4fd0"
+      "revision": "eb339c5bcb01e782d870e5b114672953176727e1"
     }
   },
   "components": [
@@ -59,14 +59,14 @@
         },
         {
           "path": "skills/csa/SKILL.md",
-          "line": 103,
-          "end_line": 115,
+          "line": 104,
+          "end_line": 116,
           "label": "plan の承認"
         },
         {
           "path": "skills/csa/SKILL.md",
-          "line": 117,
-          "end_line": 134,
+          "line": 118,
+          "end_line": 135,
           "label": "評価のエスカレーション"
         }
       ]
