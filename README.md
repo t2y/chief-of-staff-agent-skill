@@ -114,9 +114,14 @@ evaluator は Worker の会話を引き継がず、brief、plan、評価の基�
 | 結果 | その後 |
 |---|---|
 | 合格 | review として CSA に届く。助言があれば添えられる |
-| 不合格 | Worker に差し戻される。同じ話題で 3 回までで、それを超えると人間に判断を仰ぐ |
+| 不合格 | Worker に差し戻される。同じ話題で上限の回数（既定は 5 回）の評価まで進んで不合格なら、止まって人間に判断を仰ぐ |
 | 要相談 | 回数にかかわらず止まり、人間に判断を仰ぐ |
 | 棄権、省略 | 評価なしとして review が届く。コミットのない課題では評価を省く |
+
+評価の回数は、合格するか、人間の判断を受けて作業を再開すると数え直します。
+上限は環境変数 `CSA_EVAL_MAX_ROUNDS` で変えられます。
+値は `csa spawn` がタスクファイルに書くので、変更は次に起動する課題から反映されます。
+動いている課題の上限は `csa eval limit <ISSUE> <回数>` で変えます。
 
 既定ではすべての課題を評価します。
 evaluator が要らない課題は、依頼するときに「evaluator は不要」と CSA に伝えてください（CSA が `csa spawn --no-eval` で起動します）。
@@ -271,6 +276,7 @@ CSA が承認の確認などで止まっている間は送信が拒否されま�
 | `CSA_PLANS_DIR` | `$CSA_HOME/plans` | plan の保存先 |
 | `CSA_KIND` | `claude` | CSA に使うエージェント（`herdr agent start --kind` の値） |
 | `CSA_WORKER_KIND` | `claude` | Worker に使うエージェント |
+| `CSA_EVAL_MAX_ROUNDS` | `5` | 同じ話題で evaluator が評価する回数の上限（1 以上の整数）。`csa spawn` を実行するシェルの環境変数なので、`csa up` の前に設定する |
 | `CSA_PUSH` | `1` | `0` にすると、Worker の報告を CSA のペインに送らない（`csa status` でだけ確認する） |
 | `CSA_UPDATE_CHECK` | `1` | `0` にすると、新しいバージョンの確認をしない |
 | `CSA_BIN_DIR` | `~/.local/bin` | `csa` の symlink を置く場所 |

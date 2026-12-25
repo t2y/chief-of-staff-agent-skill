@@ -4,7 +4,7 @@ description: herdr 上で CSA（Chief of Staff Agent）として、人間から�
 license: MIT
 compatibility: Linux または macOS 12.3 以降の bash、herdr、jq、git が必要。
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
   author: t2y
 ---
 
@@ -116,7 +116,7 @@ Worker の承認プロンプトで止まっている（herdr の状態が `block
 
 ## 評価のエスカレーション
 
-`[report] <ISSUE> blocked: 評価で要相談（<きっかけ>）` は、evaluator が判断できない、同じ指摘が直されずに残っている、同じ話題で 3 回不合格になった、のどれかで評価が止まったことを意味する。
+`[report] <ISSUE> blocked: 評価で要相談（<きっかけ>）` は、evaluator が判断できない、同じ指摘が直されずに残っている、同じ話題で上限の回数（既定は 5 回）まで評価しても不合格だった、のどれかで評価が止まったことを意味する。
 Worker が「評価の指摘に同意できない」と blocked で報告した場合も同じに扱う。
 
 1. 報告にある eval のファイルを読み、論点と、Worker の立場（あれば）をまとめる。
@@ -127,6 +127,9 @@ Worker が「評価の指摘に同意できない」と blocked で報告した�
    - (d) 打ち切る
 3. 人間の回答を `csa human add <ISSUE> --by csa "<回答の引用>"` で記録してから、Worker に `herdr agent prompt` で伝える。
    人間が「evaluator を外して直接議論する」と言ったら、`csa eval off <ISSUE> --by csa "<発言の引用>"` も実行する。
+
+人間が課題の評価の回数の上限を変えるよう指示したら、`csa eval limit <ISSUE> <回数>` を実行する。
+人間の発言がないのに、独断で上限を変えない。
 
 評価に合格していない変更の push を人間が認めた場合は、そのことを課題と行為を具体的に書いて Worker に伝える。
 

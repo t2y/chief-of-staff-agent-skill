@@ -9,7 +9,7 @@
 #   csa report  <ISSUE> <status> <note>            Worker と evaluator が呼ぶ。タスクファイルを更新し、CSA に知らせる
 #   csa approve <ISSUE> [note]                     人間が承認した plan の実装開始を Worker に伝える
 #   csa human   add|approve|list <ISSUE> ...       人間の発言を記録する、読む
-#   csa eval    on|off <ISSUE> ...                 課題の評価を有効にする、止める
+#   csa eval    on|off|limit <ISSUE> ...           課題の評価を有効にする、止める、回数の上限を変える
 #   csa peek    <ISSUE> [lines] [--eval]           Worker(--eval なら evaluator)の画面の直近を読む
 #   csa close   <ISSUE>                            Worker と evaluator の tab を閉じる(worktree は残す)
 set -euo pipefail
@@ -23,8 +23,8 @@ WORKER_SKILL="$(dirname "$SKILL_DIR")/csa-worker/SKILL.md"
 # csa が動作を確かめた herdr のバージョン。herdr CLI の JSON の形に依存しているため
 HERDR_TESTED_VERSION="0.9.5"
 
-# 同じ話題で実装の後の評価を行う回数の上限
-EVAL_MAX_ROUNDS=3
+# 同じ話題で実装の後の評価を行う回数の上限の既定
+EVAL_MAX_DEFAULT=5
 
 CSA_HOME="${CSA_HOME:-$HOME/.csa}"
 TASKS="$CSA_HOME/tasks"
@@ -36,11 +36,15 @@ CSA_KIND="${CSA_KIND:-claude}"
 WORKER_KIND="${CSA_WORKER_KIND:-claude}"
 CSA_PUSH="${CSA_PUSH:-1}"             # 0 にすると CSA への打ち込みをやめ、ファイル更新のみ
 STATUS_JQ="${CSA_STATUS_JQ:-.result.agent.agent_status}"
+CSA_EVAL_MAX_ROUNDS="${CSA_EVAL_MAX_ROUNDS:-$EVAL_MAX_DEFAULT}"  # spawn がタスクファイルの eval_max に書く
 CSA_UPDATE_CHECK="${CSA_UPDATE_CHECK:-1}"
 CSA_UPDATE_URL="${CSA_UPDATE_URL:-https://raw.githubusercontent.com/t2y/chief-of-staff-agent-skill/main/skills/csa/SKILL.md}"
 
 die() { echo "csa: $*" >&2; exit 1; }
 warn() { echo "csa: $*" >&2; }
+
+# 評価の回数の上限として使える値(先頭が 0 でない正の整数)か
+valid_rounds() { [[ "$1" =~ ^[1-9][0-9]*$ ]]; }
 
 # SKILL.md の frontmatter から metadata.version を読む
 skill_version() {
@@ -372,6 +376,7 @@ cmd_spawn() {
   if [[ "${1:-}" == --no-eval ]]; then eval_mode=off; shift; fi
   [[ $# -eq 3 ]] || die "usage: csa spawn [--no-eval] <ISSUE> <repo-path> <brief-file|->"
   need_home
+  valid_rounds "$CSA_EVAL_MAX_ROUNDS" || die "CSA_EVAL_MAX_ROUNDS は 1 以上の整数にしてください: $CSA_EVAL_MAX_ROUNDS"
   [[ -f "$WORKER_SKILL" ]] || die "csa-worker skill が見つかりません($WORKER_SKILL)"
   local issue="$1" repo brief name task wt out pane tab plan base existed=0
   repo=$(cd "$2" && pwd)
@@ -413,6 +418,7 @@ prompted: no
 status: working
 eval: $eval_mode
 eval_round: 0
+eval_max: $CSA_EVAL_MAX_ROUNDS
 eval_file: -
 eval_tab: -
 eval_head: -
@@ -482,17 +488,21 @@ cmd_status() {
   done
 }
 
+# 課題の評価の回数の上限。判定は Worker と evaluator のペインで動き、環境変数が CSA のペインと
+# 同じとは限らないので、eval_max の行がない古いタスクファイルでも環境変数は見ない
+eval_max() { field_or eval_max "$EVAL_MAX_DEFAULT" "$1"; }
+
 # 評価を挟むかどうか: off|limit|passed|nodiff|dirty|run
 eval_decision() {
   local task="$1" wt head n
   [[ "$(field_or eval on "$task")" == off ]] && { echo off; return; }
-  (($(field_or eval_round 0 "$task") >= EVAL_MAX_ROUNDS)) && { echo limit; return; }
   wt=$(field worktree "$task")
   head=$(git -C "$wt" rev-parse HEAD)
   [[ "$head" == "$(field_or eval_passed - "$task")" ]] && { echo passed; return; }
   n=$(git -C "$wt" rev-list --count "$(task_base "$task")..HEAD" 2>/dev/null || echo 1)
   ((n == 0)) && { echo nodiff; return; }
   [[ -n "$(git -C "$wt" status --porcelain --untracked-files=no)" ]] && { echo dirty; return; }
+  (($(field_or eval_round 0 "$task") >= $(eval_max "$task"))) && { echo limit; return; }
   echo run
 }
 
@@ -535,15 +545,12 @@ $(task_brief "$task")
 EOF
 }
 
-# evaluator を起動する。count=1 なら回数を数える
-eval_start() { # eval_start issue task count
-  local issue="$1" task="$2" count="$3" name wt repo out pane tab file round prompt
+# evaluator を起動する。回数は、有効な結果を受け取ったとき(report_evaluated)に数える
+eval_start() { # eval_start issue task
+  local issue="$1" task="$2" name wt repo out pane tab file round prompt
   name=$(agent_name "$issue" e); wt=$(field worktree "$task"); repo=$(field repo "$task")
   eval_close_tab "$task"
-  round=$(field_or eval_round 0 "$task")
-  # 回数は起動を試みた時点で数える。起動し直し(count=0)では数えない
-  if ((count)); then round=$((round + 1)); set_field eval_round "$round" "$task"; fi
-  ((round > 0)) || round=1
+  round=$(($(field_or eval_round 0 "$task") + 1))
   file=$(field_or eval_file - "$task")
   [[ "$file" == - || -e "$file" ]] && file=$(next_eval_file "$issue")
   set_field eval_file "$file" "$task"
@@ -604,27 +611,33 @@ report_review() { # report_review issue task note → 0 なら通常の review �
   local issue="$1" task="$2" note="$3" st
   st=$(field status "$task")
   [[ "$st" == eval ]] && die "$issue は評価中です。evaluator の結果を待ってください"
+  # 上限で止まったあとにコミットが増えていれば、人間の判断を受けて直したものとして数え直す
+  if (($(field_or eval_round 0 "$task") >= $(eval_max "$task"))) &&
+    [[ "$(git -C "$(field worktree "$task")" rev-parse HEAD)" != "$(field_or eval_head - "$task")" ]]; then
+    set_field eval_round 0 "$task"
+  fi
   case "$(eval_decision "$task")" in
-    off|limit|passed) return 0 ;;
+    off|passed) return 0 ;;
+    limit) REVIEW_SUFFIX=" / 評価: 省略(上限のあと変更なし)"; return 0 ;;
     nodiff) REVIEW_SUFFIX=" / 評価: 省略(差分なし)"; log_task "$task" "eval skipped: 差分なし"; return 0 ;;
     dirty) die "追跡されているファイルにコミットしていない変更があります。コミットしてから review を報告してください" ;;
   esac
   set_field eval_note "$(one_line "$note")" "$task"
   log_task "$task" "review: $note"
-  eval_start "$issue" "$task" 1 || return 1
+  eval_start "$issue" "$task" || return 1
   echo "evaluator を起動しました。結果が届くまで待ってください(push はまだしない)"
   return 1
 }
 
 report_evaluated() { # report_evaluated issue task note
-  local issue="$1" task="$2" note="$3" file verdict wt worker wnote round msg
+  local issue="$1" task="$2" note="$3" file verdict wt worker wnote round msg max
   log_task "$task" "evaluated: $note"
   if [[ "$(field status "$task")" != eval ]]; then
     log_task "$task" "評価の結果は記録だけにした(状態が eval でない)"
     eval_close_tab "$task"; return 0
   fi
   file=$(field eval_file "$task"); wt=$(field worktree "$task"); worker=$(field agent "$task")
-  wnote=$(field_or eval_note - "$task"); round=$(field_or eval_round 0 "$task")
+  wnote=$(field_or eval_note - "$task"); round=$(($(field_or eval_round 0 "$task") + 1)); max=$(eval_max "$task")
   set_field eval_file - "$task"
   if [[ "$(git -C "$wt" rev-parse HEAD)" != "$(field eval_head "$task")" || -n "$(git -C "$wt" status --porcelain --untracked-files=no)" ]]; then
     set_field status blocked "$task"
@@ -632,6 +645,8 @@ report_evaluated() { # report_evaluated issue task note
     eval_close_tab "$task"; return 0
   fi
   verdict=$(eval_verdict "$file")
+  # 起動に失敗した評価や途中で無効になった評価を数えないよう、有効な結果を受け取ったここで数える
+  case "$verdict" in pass|abstain|fail|escalate) set_field eval_round "$round" "$task" ;; esac
   case "$verdict" in
     pass)
       set_field eval_round 0 "$task"
@@ -647,12 +662,12 @@ report_evaluated() { # report_evaluated issue task note
       tell_agent "$worker" "evaluator は評価を棄権しました($file)。push の許可がある課題では、許可に従って push してよいです。"
       ;;
     fail)
-      if ((round >= EVAL_MAX_ROUNDS)); then
+      if ((round >= max)); then
         set_field status blocked "$task"
-        push_csa "$(escalation_msg "$issue" "$file" "同じ話題で $EVAL_MAX_ROUNDS 回不合格" "$(eval_headings "$file" 不合格)")"
+        push_csa "$(escalation_msg "$issue" "$file" "同じ話題で $max 回不合格" "$(eval_headings "$file" 不合格)")"
       else
         set_field status working "$task"
-        tell_agent "$worker" "評価が不合格でした($round/$EVAL_MAX_ROUNDS 回目)。$file の「不合格」の指摘を直して、コミットしてから、もう一度 review で報告してください。push はしないでください。同意できない指摘があれば、直さずに 'csa report $issue blocked \"評価の指摘 <見出し> に同意できない: <理由>\"' で止まってください。"
+        tell_agent "$worker" "評価が不合格でした($round/$max 回目)。$file の「不合格」の指摘を直して、コミットしてから、もう一度 review で報告してください。push はしないでください。同意できない指摘があれば、直さずに 'csa report $issue blocked \"評価の指摘 <見出し> に同意できない: <理由>\"' で止まってください。"
       fi
       ;;
     escalate)
@@ -711,6 +726,7 @@ cmd_approve() {
     return 1
   fi
   set_field status working "$task"
+  set_field eval_round 0 "$task"
   log_task "$task" "approved: ${note:-(no note)}"
   echo "approved: $issue"
 }
@@ -742,6 +758,7 @@ cmd_human() {
       [[ "$(field status "$task")" == plan ]] || die "$1 は plan 状態ではありません(現在: $(field status "$task"))。何も変えません"
       human_log "$task" worker approve "$2" "${3:-}"
       set_field status working "$task"
+      set_field eval_round 0 "$task"
       ;;
     list)
       [[ $# -eq 1 ]] || die "usage: csa human list <ISSUE>"
@@ -777,17 +794,24 @@ cmd_eval() {
       issue="$1"; task=$(need_task "$issue")
       set_field eval on "$task"
       st=$(field status "$task")
-      # 起動に失敗したか、止まった評価を起動し直す(回数に数えない)
+      # 起動に失敗したか、止まった評価を起動し直す
       if [[ "$(field_or eval_file - "$task")" != - && ( "$st" == eval || "$st" == blocked ) ]]; then
         log_task "$task" "eval restarted"
-        eval_start "$issue" "$task" 0 || return 1
+        eval_start "$issue" "$task" || return 1
         echo "evaluator を起動し直しました: $issue"
       else
         log_task "$task" "eval on"
         echo "eval on: $issue"
       fi
       ;;
-    *) die "usage: csa eval on|off <ISSUE> ..." ;;
+    limit)
+      if [[ $# -ne 2 ]] || ! valid_rounds "$2"; then die "usage: csa eval limit <ISSUE> <1 以上の整数>"; fi
+      task=$(need_task "$1")
+      set_field eval_max "$2" "$task"
+      log_task "$task" "eval limit: $2"
+      echo "eval limit: $1 $2"
+      ;;
+    *) die "usage: csa eval on|off|limit <ISSUE> ..." ;;
   esac
 }
 
