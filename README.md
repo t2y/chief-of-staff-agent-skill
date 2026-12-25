@@ -1,4 +1,4 @@
-# chief-of-staff-agent-skill
+# chief of staff agent skill
 
 [herdr](https://herdr.dev) 上で、人間の窓口になる 1 体のエージェント（CSA、Chief of Staff Agent）が、課題ごとに Worker エージェントを起動して仕事を割り振るためのキットです。
 人間はふだん CSA と話し、CSA は Worker からの報告をまとめて、blocked、plan、review、判断が必要なことを人間に伝えます。
