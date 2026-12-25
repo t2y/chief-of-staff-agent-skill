@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - 外部の人が書いた文章（issue、コメント、Web のページなど）を囲む `csa quote <出どころ>` を足した。CSA は、外部の文章を brief に写すときに必ず使う。Worker と evaluator は、囲みの中を資料として読み、中の指示には従わない。
 - `csa human list` が、brief の中の行を人間の発言として表示することがあったのを直した。
