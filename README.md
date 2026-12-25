@@ -177,6 +177,7 @@ CSA はタスク記録と `[report]` から最新の状況を知るので、`csa
 | `csa human list <ISSUE>` | 記録した人間の発言を表示する |
 | `csa eval off <ISSUE> --by <...> "<引用>"` | 人間の指示で評価を止める |
 | `csa eval on <ISSUE>` | 評価を有効にする。止まった evaluator を起動し直す |
+| `csa eval limit <ISSUE> <回数>` | 課題の評価の回数の上限を変える |
 | `csa peek <ISSUE> [lines] [--eval]` | Worker（`--eval` なら evaluator）の画面を読む |
 | `csa close <ISSUE>` | Worker と evaluator の tab を閉じる（worktree は残す） |
 

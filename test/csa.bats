@@ -305,7 +305,7 @@ restricted_path() {
   grep -q '^\[report\] PROJ-23 review: pushed$' "$FAKE_HERDR_DIR/prompts.log"
 }
 
-@test "eval: 棄権すると review になり、回数を変えずに理由を CSA に送る" {
+@test "eval: 棄権すると review になり、回数に数え、理由を CSA に送る" {
   spawn_issue PROJ-24
   commit_in PROJ-24
   csa_run report PROJ-24 review "note"

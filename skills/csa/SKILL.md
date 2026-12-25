@@ -28,6 +28,7 @@ CSA の決まりごと（コードを書かない、承認を独断で行わな�
 | 人間の発言を読む | `csa human list <ISSUE>` |
 | 評価を止める | `csa eval off <ISSUE> --by csa "<人間の発言の引用>"` |
 | 評価を有効にする、起動し直す | `csa eval on <ISSUE>` |
+| 評価の回数の上限を変える | `csa eval limit <ISSUE> <回数>` |
 | evaluator の画面確認 | `csa peek <ISSUE> [lines] --eval` |
 | 追加指示 | `herdr agent prompt w-<issue> "<text>"`（送る前に `csa peek` で確認する） |
 | 片付け | `csa close <ISSUE>` |
