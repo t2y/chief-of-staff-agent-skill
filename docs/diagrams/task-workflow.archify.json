@@ -10,7 +10,7 @@
       "url": "git@github.com:t2y/chief-of-staff-agent-skill.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "eb339c5bcb01e782d870e5b114672953176727e1"
+      "revision": "185921ed1de9e6e16be8bb56a9f0ae9c8f247236"
     }
   },
   "lanes": [
@@ -90,14 +90,14 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 43,
-          "end_line": 49,
+          "line": 44,
+          "end_line": 55,
           "label": "課題の受け方"
         },
         {
           "path": "skills/csa/SKILL.md",
-          "line": 63,
-          "end_line": 74,
+          "line": 81,
+          "end_line": 92,
           "label": "evaluator を挟むかどうか"
         }
       ]
@@ -113,14 +113,14 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 51,
-          "end_line": 61,
+          "line": 69,
+          "end_line": 79,
           "label": "brief の書き方"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 374,
-          "end_line": 472,
+          "line": 384,
+          "end_line": 483,
           "label": "cmd_spawn"
         }
       ]
@@ -135,8 +135,8 @@
       "sources": [
         {
           "path": "skills/csa-worker/SKILL.md",
-          "line": 32,
-          "end_line": 43,
+          "line": 51,
+          "end_line": 62,
           "label": "見積もり"
         }
       ]
@@ -151,14 +151,14 @@
       "sources": [
         {
           "path": "skills/csa-worker/SKILL.md",
-          "line": 55,
-          "end_line": 68,
+          "line": 74,
+          "end_line": 87,
           "label": "plan が必要な場合"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 687,
-          "end_line": 709,
+          "line": 702,
+          "end_line": 724,
           "label": "cmd_report"
         }
       ]
@@ -173,8 +173,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 104,
-          "end_line": 113,
+          "line": 122,
+          "end_line": 131,
           "label": "plan の承認"
         }
       ]
@@ -189,8 +189,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 114,
-          "end_line": 116,
+          "line": 132,
+          "end_line": 134,
           "label": "承認とみなす条件"
         }
       ]
@@ -205,14 +205,14 @@
       "sources": [
         {
           "path": "skills/csa/scripts/csa",
-          "line": 711,
-          "end_line": 732,
+          "line": 726,
+          "end_line": 747,
           "label": "cmd_approve"
         },
         {
           "path": "skills/csa/assets/AGENTS.md",
           "line": 10,
-          "end_line": 20,
+          "end_line": 21,
           "label": "独断で承認しない"
         }
       ]
@@ -227,14 +227,14 @@
       "sources": [
         {
           "path": "skills/csa-worker/SKILL.md",
-          "line": 70,
-          "end_line": 81,
+          "line": 89,
+          "end_line": 100,
           "label": "実装と報告"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 610,
-          "end_line": 630,
+          "line": 619,
+          "end_line": 639,
           "label": "report_review"
         }
       ]
@@ -251,13 +251,13 @@
         {
           "path": "skills/csa/references/evaluator.md",
           "line": 1,
-          "end_line": 126,
+          "end_line": 127,
           "label": "evaluator の手順"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 549,
-          "end_line": 573,
+          "line": 558,
+          "end_line": 582,
           "label": "eval_start"
         },
         {
@@ -278,14 +278,14 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 118,
-          "end_line": 135,
+          "line": 136,
+          "end_line": 154,
           "label": "評価のエスカレーション"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 632,
-          "end_line": 685,
+          "line": 641,
+          "end_line": 700,
           "label": "report_evaluated"
         }
       ]
@@ -300,14 +300,14 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 76,
-          "end_line": 83,
+          "line": 94,
+          "end_line": 101,
           "label": "人間の発言の記録"
         },
         {
           "path": "skills/csa/scripts/csa",
-          "line": 744,
-          "end_line": 770,
+          "line": 759,
+          "end_line": 786,
           "label": "cmd_human"
         }
       ]
@@ -322,8 +322,8 @@
       "sources": [
         {
           "path": "skills/csa/SKILL.md",
-          "line": 85,
-          "end_line": 102,
+          "line": 103,
+          "end_line": 120,
           "label": "Worker と evaluator からの報告"
         }
       ]
@@ -344,8 +344,8 @@
         },
         {
           "path": "skills/csa-worker/SKILL.md",
-          "line": 118,
-          "end_line": 130,
+          "line": 137,
+          "end_line": 149,
           "label": "許可された push"
         }
       ]
