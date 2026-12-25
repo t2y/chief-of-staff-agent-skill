@@ -10,6 +10,7 @@
       "Bash(csa approve:*)",
       "Bash(csa human:*)",
       "Bash(csa eval:*)",
+      "Bash(csa quote:*)",
       "Bash(csa version:*)",
       "Bash(csa doctor:*)",
       "Bash(gh issue view:*)"

@@ -1,0 +1,2 @@
+# 変数は ${var} の形で書く(理由は AGENTS.md の「移植性」)
+enable=require-variable-braces

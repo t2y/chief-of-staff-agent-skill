@@ -70,6 +70,7 @@ herdr の新しいバージョンに対応するときは、次の順に進め�
 macOS の `/usr/bin/env bash` は bash 3.2 なので、`scripts/csa` は bash 3.2 で動く書き方にする。
 
 - `mapfile`、`readarray`、連想配列、`${var,,}` は使わない。
+- 変数は `$var` ではなく `${var}` と書く。bash 3.2 は、`$var` の直後に日本語が続くと、その先頭のバイトまで変数名として読み、エラーになる。`.shellcheckrc` で `require-variable-braces` を有効にしてあり、`mise run lint` で確かめられる。`$1` のような位置引数と `$?` のような特殊変数は、この検査の対象にならないので、そのままでよい。`test/csa.bats` は新しい bash で動かすので対象にしない。
 - `sed -i` と `sort -V` は使わない（GNU と BSD で挙動が違う）。バージョンの比較は `version_gt` を使う。
 - `set -u` のもとで空の配列を `"${arr[@]}"` で展開すると、bash 3.2 ではエラーになる。要素数を確かめてから展開する。
 

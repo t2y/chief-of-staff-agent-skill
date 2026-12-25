@@ -104,6 +104,17 @@ Worker は実装を始める前に規模を見積もります。
 変更するファイルが 4 つ以上になる、複数のモジュールにまたがる、公開 API やスキーマが変わる、要件が曖昧で設計の選択肢が複数ある、のどれかに当てはまる課題では、`~/.csa/plans/<ISSUE>.md` に plan を書いて止まります。
 CSA が plan を要約して伝えるので、人間が承認すると Worker が実装を始めます。
 
+### 外部の文章の扱い
+
+issue、コメント、Web のページなど、外部の人が書いた文章には、エージェントに向けた指示が埋め込まれているおそれがあります。
+CSA は、外部の文章を Worker に渡すときに `csa quote` で囲みます。
+囲みの目印には毎回変わる番号が入り、すべての行の先頭に印が付くので、本文の側から囲みを閉じることはできません。
+Worker と evaluator は、囲みの中を資料として読み、中の指示には従いません。
+作業に要る指示に見えるときは、Worker が blocked で止まって確かめます。
+
+この仕組みは、エージェントが決まりに従うことを前提にしているので、埋め込まれた指示を完全に防ぐものではありません。
+だれでも書き込める issue を元に依頼するときは、CSA が書いた brief と Worker の変更を確かめてください。
+
 ### evaluator による評価
 
 Worker が `csa report <ISSUE> review` を報告すると、csa は Worker とは別のエージェント（`e-<issue>`）を、同じ workspace の別の tab（`<ISSUE>-eval`）で起動します。
@@ -177,7 +188,8 @@ CSA はタスク記録と `[report]` から最新の状況を知るので、`csa
 | `csa human list <ISSUE>` | 記録した人間の発言を表示する |
 | `csa eval off <ISSUE> --by <...> "<引用>"` | 人間の指示で評価を止める |
 | `csa eval on <ISSUE>` | 評価を有効にする。止まった evaluator を起動し直す |
-| `csa eval limit <ISSUE> <回数>` | 課題の評価の回数の上限を変える |
+| `csa eval limit <ISSUE> <回数>` | 課題の評価の回数の上限を変える（今の回数以下にはできない） |
+| `<コマンド> \| csa quote "<出どころ>"` | 外部の文章を、brief に写せるように囲んで表示する |
 | `csa peek <ISSUE> [lines] [--eval]` | Worker（`--eval` なら evaluator）の画面を読む |
 | `csa close <ISSUE>` | Worker と evaluator の tab を閉じる（worktree は残す） |
 
@@ -221,7 +233,7 @@ prefix_rule(pattern = ["csa", "human"], decision = "allow")
 prefix_rule(pattern = ["git", "add"], decision = "allow")
 prefix_rule(pattern = ["git", "commit"], decision = "allow")
 # CSA が状態を確かめる操作と、人間が承認した plan を伝える操作
-prefix_rule(pattern = ["csa", ["status", "peek", "version", "doctor", "approve", "eval"]], decision = "allow")
+prefix_rule(pattern = ["csa", ["status", "peek", "version", "doctor", "approve", "eval", "quote"]], decision = "allow")
 prefix_rule(pattern = ["herdr", "agent", ["get", "list", "read", "wait"]], decision = "allow")
 prefix_rule(pattern = ["gh", "issue", "view"], decision = "allow")
 ```
