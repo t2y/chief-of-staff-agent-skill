@@ -263,7 +263,7 @@ restricted_path() {
   grep -q '^tab create .*--label PROJ-21-eval' "$FAKE_HERDR_DIR/calls.log"
   grep -q '^agent start e-proj-21' "$FAKE_HERDR_DIR/calls.log"
   ! grep -q '^=== csa' "$FAKE_HERDR_DIR/prompts.log"
-  [ "$(task_field PROJ-21 eval_round)" = 1 ]
+  [ "$(task_field PROJ-21 eval_round)" = 0 ]
   [ "$(task_field PROJ-21 eval_file)" = "$CSA_HOME/eval/results/PROJ-21/impl-1.md" ]
   # evaluator の prompt に、手順書と brief と人間の発言の読み方が含まれ、Worker の note は含まれない
   local p; p=$(awk '/^=== e-proj-21/{f=1;next} /^=== /{f=0} f' "$FAKE_HERDR_DIR/prompts.log")
@@ -315,10 +315,11 @@ restricted_path() {
   grep -q '評価: 棄権(確かめる手段がない)' "$FAKE_HERDR_DIR/prompts.log"
 }
 
-@test "eval: 不合格なら Worker に差し戻し、同じ話題で 3 回目の不合格でエスカレーションする" {
+@test "eval: 不合格なら Worker に差し戻し、同じ話題で 5 回目(既定の上限)の不合格でエスカレーションする" {
   spawn_issue PROJ-25
+  [ "$(task_field PROJ-25 eval_max)" = 5 ]
   local i
-  for i in 1 2; do
+  for i in 1 2 3 4; do
     commit_in PROJ-25 "fix $i"
     csa_run report PROJ-25 review "note"
     evaluate PROJ-25 fail $'\n## 不合格\n\n### plan にない変更'
@@ -329,15 +330,89 @@ restricted_path() {
   ! grep -q '^=== csa' "$FAKE_HERDR_DIR/prompts.log"
   # 2 回目の prompt は前の回の評価を読む
   grep -qF "前の回の評価: $CSA_HOME/eval/results/PROJ-25/impl-1.md" "$FAKE_HERDR_DIR/prompts.log"
-  commit_in PROJ-25 "fix 3"
+  commit_in PROJ-25 "fix 5"
   csa_run report PROJ-25 review "note"
   evaluate PROJ-25 fail $'\n## 不合格\n\n### plan にない変更'
   grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-25.md"
-  grep -q '^\[report\] PROJ-25 blocked: 評価で要相談(同じ話題で 3 回不合格).*論点: plan にない変更.*(a) Worker の案で進める' "$FAKE_HERDR_DIR/prompts.log"
-  # 上限の後の review は評価を挟まない
+  grep -q '^\[report\] PROJ-25 blocked: 評価で要相談(同じ話題で 5 回不合格).*論点: plan にない変更.*(a) Worker の案で進める' "$FAKE_HERDR_DIR/prompts.log"
+  # 上限の後、コミットを足していない review は評価を挟まない
   csa_run report PROJ-25 review "人間が (a) を選んだ"
-  [ "$(grep -c '^agent start e-proj-25' "$FAKE_HERDR_DIR/calls.log")" -eq 3 ]
+  [ "$(grep -c '^agent start e-proj-25' "$FAKE_HERDR_DIR/calls.log")" -eq 5 ]
   grep -q '^status: review$' "$CSA_HOME/tasks/PROJ-25.md"
+  grep -q '人間が (a) を選んだ / 評価: 省略(上限のあと変更なし)' "$FAKE_HERDR_DIR/prompts.log"
+}
+
+@test "eval: CSA_EVAL_MAX_ROUNDS を spawn のときにタスクファイルへ書き、その回数で止まる" {
+  CSA_EVAL_MAX_ROUNDS=2 spawn_issue PROJ-40
+  commit_in PROJ-40 "fix 1"
+  csa_run report PROJ-40 review "note"
+  evaluate PROJ-40 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: working$' "$CSA_HOME/tasks/PROJ-40.md"
+  grep -q '不合格でした(1/2 回目)' "$FAKE_HERDR_DIR/prompts.log"
+  commit_in PROJ-40 "fix 2"
+  csa_run report PROJ-40 review "note"
+  evaluate PROJ-40 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-40.md"
+  grep -q '同じ話題で 2 回不合格' "$FAKE_HERDR_DIR/prompts.log"
+}
+
+@test "eval: CSA_EVAL_MAX_ROUNDS が 1 以上の整数でなければ、spawn は何も作らずに失敗する" {
+  csa_run init >/dev/null 2>&1
+  git init -q "$BATS_TEST_TMPDIR/repo"
+  local v
+  for v in 0 abc -1 08; do
+    CSA_EVAL_MAX_ROUNDS=$v run csa_run spawn PROJ-41 "$BATS_TEST_TMPDIR/repo" - <<<"brief"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *CSA_EVAL_MAX_ROUNDS* ]]
+    [ ! -e "$CSA_HOME/tasks/PROJ-41.md" ]
+    [ ! -e "$(worktree_of PROJ-41)" ]
+  done
+}
+
+@test "eval limit: 動いている課題の上限を変え、1 以上の整数でなければ失敗する" {
+  spawn_issue PROJ-42
+  csa_run eval limit PROJ-42 1
+  run csa_run eval limit PROJ-42 0
+  [ "$status" -eq 1 ]
+  [ "$(task_field PROJ-42 eval_max)" = 1 ]
+  commit_in PROJ-42
+  csa_run report PROJ-42 review "note"
+  evaluate PROJ-42 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-42.md"
+}
+
+@test "eval: 上限で止まった後にコミットを足した review は、working を挟まなくても 1 回目から評価する" {
+  CSA_EVAL_MAX_ROUNDS=1 spawn_issue PROJ-43
+  commit_in PROJ-43 "fix 1"
+  csa_run report PROJ-43 review "note"
+  evaluate PROJ-43 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-43.md"
+  # コミットしていない変更は、上限で止まった後も受け付けない
+  echo fix >>"$(worktree_of PROJ-43)/file.txt"
+  run csa_run report PROJ-43 review "note"
+  [ "$status" -eq 1 ]
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-43.md"
+  commit_in PROJ-43 "fix 2"
+  csa_run report PROJ-43 review "note"
+  grep -q '^status: eval$' "$CSA_HOME/tasks/PROJ-43.md"
+  [ "$(task_field PROJ-43 eval_round)" = 0 ]
+  grep -q 'この話題での 1 回目の評価' <(tail -n 40 "$FAKE_HERDR_DIR/prompts.log")
+}
+
+@test "eval: plan の承認(approve と human approve)で回数を 0 に戻す" {
+  spawn_issue PROJ-44
+  echo "# plan" >"$CSA_HOME/plans/PROJ-44.md"
+  local approve
+  for approve in "approve" "human approve"; do
+    commit_in PROJ-44 "$approve"
+    csa_run report PROJ-44 review "note"
+    evaluate PROJ-44 escalate $'\n## 要相談\n\n### 論点'
+    [ "$(task_field PROJ-44 eval_round)" = 1 ]
+    csa_run report PROJ-44 plan "plan を直した"
+    # shellcheck disable=SC2086
+    csa_run $approve PROJ-44 "承認します"
+    [ "$(task_field PROJ-44 eval_round)" = 0 ]
+  done
 }
 
 @test "eval: blocked から working に戻ると回数を 0 に戻し、次の review で再び評価する" {
@@ -368,6 +443,7 @@ restricted_path() {
   evaluate PROJ-27 pass
   grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-27.md"
   grep -q '評価を無効にした' "$FAKE_HERDR_DIR/prompts.log"
+  [ "$(task_field PROJ-27 eval_round)" = 0 ]
 }
 
 @test "eval: 状態が eval でないときの evaluated は状態を変えない" {
@@ -375,6 +451,13 @@ restricted_path() {
   csa_run report PROJ-28 evaluated "late"
   grep -q '^status: working$' "$CSA_HOME/tasks/PROJ-28.md"
   grep -q '記録だけにした' "$CSA_HOME/tasks/PROJ-28.md"
+  # 評価中に working を報告して無効になった評価は、回数に数えない
+  commit_in PROJ-28
+  csa_run report PROJ-28 review "note"
+  csa_run report PROJ-28 working "メモ"
+  evaluate PROJ-28 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: working$' "$CSA_HOME/tasks/PROJ-28.md"
+  [ "$(task_field PROJ-28 eval_round)" = 0 ]
 }
 
 @test "eval off: 人間の発言の引用が要り、評価中なら review にし、blocked ならそのままにする" {
@@ -411,7 +494,41 @@ restricted_path() {
   grep -q 'evaluator を起動できなかった' "$FAKE_HERDR_DIR/prompts.log"
   csa_run eval on PROJ-31
   grep -q '^status: eval$' "$CSA_HOME/tasks/PROJ-31.md"
+  [ "$(task_field PROJ-31 eval_round)" = 0 ]
+  evaluate PROJ-31 fail $'\n## 不合格\n\n### 指摘'
   [ "$(task_field PROJ-31 eval_round)" = 1 ]
+}
+
+@test "eval: 上限の回の評価が結果を出さずに終わったら、同じ HEAD の review でもう一度評価する" {
+  CSA_EVAL_MAX_ROUNDS=1 spawn_issue PROJ-45
+  commit_in PROJ-45
+  # evaluator の起動に失敗した
+  touch "$FAKE_HERDR_DIR/start-blocks"
+  csa_run report PROJ-45 review "note"
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-45.md"
+  csa_run report PROJ-45 review "note"
+  grep -q '^status: eval$' "$CSA_HOME/tasks/PROJ-45.md"
+  # 評価中に working を報告し、evaluator の報告より先に review を報告した
+  csa_run report PROJ-45 working "メモ"
+  csa_run report PROJ-45 review "note"
+  grep -q '^status: eval$' "$CSA_HOME/tasks/PROJ-45.md"
+  # コミットを足して報告し直しても、数えるのは結果が出た評価だけである
+  csa_run report PROJ-45 working "メモ"
+  commit_in PROJ-45 more
+  csa_run report PROJ-45 review "note"
+  [ "$(task_field PROJ-45 eval_round)" = 0 ]
+  evaluate PROJ-45 fail $'\n## 不合格\n\n### 指摘'
+  [ "$(task_field PROJ-45 eval_round)" = 1 ]
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-45.md"
+}
+
+@test "eval: verdict を読めない結果は回数に数えない" {
+  spawn_issue PROJ-46
+  commit_in PROJ-46
+  csa_run report PROJ-46 review "note"
+  evaluate PROJ-46 unknown
+  grep -q '^status: blocked$' "$CSA_HOME/tasks/PROJ-46.md"
+  [ "$(task_field PROJ-46 eval_round)" = 0 ]
 }
 
 @test "human: add と approve は決まった形で記録し、list は人間の発言だけを表示する" {
@@ -466,10 +583,13 @@ restricted_path() {
 @test "eval: eval の行がない古いタスクファイルは on として扱い、行を足して遷移する" {
   spawn_issue PROJ-34
   local t="$CSA_HOME/tasks/PROJ-34.md"
-  grep -v -E '^(eval|eval_round|eval_file|eval_tab|eval_head|eval_passed|eval_note|base):' "$t" >"$t.tmp" && mv "$t.tmp" "$t"
+  grep -v -E '^(eval|eval_round|eval_max|eval_file|eval_tab|eval_head|eval_passed|eval_note|base):' "$t" >"$t.tmp" && mv "$t.tmp" "$t"
   commit_in PROJ-34
-  csa_run report PROJ-34 review "note"
+  # 上限は、報告する側の環境変数によらず既定の回数になる
+  CSA_EVAL_MAX_ROUNDS=1 csa_run report PROJ-34 review "note"
   grep -q '^status: eval$' "$t"
+  evaluate PROJ-34 fail $'\n## 不合格\n\n### 指摘'
+  grep -q '^status: working$' "$t"
   grep -q '^eval_round: 1$' "$t"
   # 足した行は --- より前にある
   [ "$(awk '/^---$/{print NR; exit}' "$t")" -gt "$(grep -n '^eval_round:' "$t" | cut -d: -f1)" ]
