@@ -837,11 +837,12 @@ cmd_eval() {
 # (Unicode の Bidi_Control)、タグ文字(U+E0000 から U+E007F)が対象である。
 # ゼロ幅接合子と異体字セレクタは、絵文字や漢字の字形の指定に使われるので残す
 strip_control() {
-  LC_ALL=C tr -d '\000-\010\013-\037\177' | LC_ALL=C sed \
-    -e $'s/\xc2[\x80-\x9f]//g' \
-    -e $'s/\xe2\x80[\xa8\xa9]//g' \
-    -e $'s/\xd8\x9c//g; s/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g' \
-    -e $'s/\xf3\xa0[\x80\x81][\x80-\xbf]//g'
+  local hidden fffd=$'\xef\xbf\xbd'
+  hidden=$'\xc2[\x80-\x9f]|\xd8\x9c|\xe2\x80[\x8e\x8f\xa8-\xae]|\xe2\x81[\xa6-\xa9]|\xf3\xa0[\x80\x81][\x80-\xbf]'
+  # 不正な UTF-8 では、取り除いたあとに前後のバイトがつながって対象の文字になることがある。
+  # それをまた消すと同じことが起きうるので、2 回目は U+FFFD に置き換える
+  LC_ALL=C tr -d '\000-\010\013-\037\177' |
+    LC_ALL=C sed -E -e "s/${hidden}//g" -e "s/${hidden}/${fffd}/g"
 }
 
 # 外部の文章を囲む。書いた人が囲みを閉じたり記録の行を偽ったりできないよう、

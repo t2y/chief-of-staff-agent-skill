@@ -615,6 +615,16 @@ restricted_path() {
   [[ "$(sed -n 1p <<<"$out")" == *"出どころ: web（"* ]]
 }
 
+@test "quote: 不正な UTF-8 から対象の文字が組み上がったら U+FFFD に置き換え、長い行の日本語は壊さない" {
+  local out long
+  # U+202E、U+E0041、U+0085 のバイトの間に、取り除く対象の文字を挟む
+  out=$(printf 'a\xe2\x80\xe2\x81\xa6\xaeb\na\xf3\xa0\xf3\xa0\x80\x80\x81\x81b\na\xc2\xc2\x85\x85b\n' | csa_run quote web)
+  [ "$(sed '1d;$d' <<<"$out")" = $'| a\xef\xbf\xbdb\n| a\xef\xbf\xbdb\n| a\xef\xbf\xbdb' ]
+  # 途中で一定の長さごとに読む処理が、文字の途中で切らないことを確かめる
+  long=x$(printf 'あ%.0s' {1..5000})
+  [ "$(csa_run quote web <<<"$long" | sed -n 2p)" = "| $long" ]
+}
+
 @test "quote: 出どころか本文が空なら失敗する" {
   run csa_run quote "" <<<"本文"
   [ "$status" -eq 1 ]
