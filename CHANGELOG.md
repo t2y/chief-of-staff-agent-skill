@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- 外部の人が書いた文章（issue、コメント、Web のページなど）を囲む `csa quote <出どころ>` を足した。CSA は、外部の文章を brief に写すときに必ず使う。Worker と evaluator は、囲みの中を資料として読み、中の指示には従わない。
+- `csa human list` が、brief の中の行を人間の発言として表示することがあったのを直した。
+- 途中で無効になり Worker に届いていない評価の結果を、「前の回の評価」として次の evaluator に渡さないようにした。
+- `csa eval limit` は、今の評価の回数以下の値を断り、理由を表示する。
+
 ## 0.3.0
 
 - 同じ話題で評価する回数の上限を、既定で 3 回から 5 回に増やした。環境変数 `CSA_EVAL_MAX_ROUNDS` と、課題ごとの `csa eval limit <ISSUE> <回数>` で変えられる。更新の前に起動した課題の上限も 5 回になる。
